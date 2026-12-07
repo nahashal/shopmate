@@ -24,7 +24,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   }
 
   Future<void> _onStarted(CartStarted event, Emitter<CartState> emit) async {
-    await _subscription?.cancel();
+    await _subscription?.cancel(); //close old login
     _userId = event.userId;
 
     emit(const CartState(isLoading: true));

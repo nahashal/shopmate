@@ -52,3 +52,6 @@ lib/firebase_options.dart
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
+
+# Local config with keys (see config/dev.example.json)
+config/dev.json

@@ -28,6 +28,9 @@ class ShopOrder extends Equatable {
   /// The cancel / return / exchange request, if the user made one.
   final OrderRequest? request;
 
+  /// Razorpay payment ID (e.g. "pay_29QQoUBi66xm2f"). Null for cash on delivery.
+  final String? paymentId;
+
   const ShopOrder({
     required this.id,
     required this.items,
@@ -38,6 +41,7 @@ class ShopOrder extends Equatable {
     required this.status,
     required this.createdAt,
     this.request,
+    this.paymentId,
   });
 
   double get total => subtotal + shippingFee;
@@ -50,6 +54,8 @@ class ShopOrder extends Equatable {
   /// Returns and exchanges need the order to have arrived.
   bool get canReturnOrExchange => status == OrderStatus.delivered;
 
+  bool get isPaid => paymentId != null;
+
   @override
   List<Object?> get props => [
     id,
@@ -61,5 +67,7 @@ class ShopOrder extends Equatable {
     status,
     createdAt,
     request,
+    request,
+    paymentId,
   ];
 }

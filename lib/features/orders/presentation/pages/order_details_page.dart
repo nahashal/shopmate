@@ -179,6 +179,7 @@ class OrderDetailsPage extends StatelessWidget {
     );
   }
 
+  //buttons based on order status
   Widget? _buildActions(BuildContext context, ShopOrder order) {
     if (order.canCancel) {
       return _ActionBar(

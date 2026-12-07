@@ -40,12 +40,14 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
     }
 
     final response = await dio.get(path, queryParameters: queryParameters);
+    // → GET https://dummyjson.com/products?limit=20&skip=0
     final data = response.data;
-
+    //show error
     if (data is! Map || data['products'] is! List) {
       throw const FormatException('Invalid product response from server');
     }
 
+    //convert JSON to products
     final products = (data['products'] as List)
         .map(
           (product) =>

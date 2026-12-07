@@ -32,7 +32,7 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   void _submit() {
-    FocusScope.of(context).unfocus();
+    FocusScope.of(context).unfocus(); //close keyboard
     if (!_formKey.currentState!.validate()) return;
 
     context.read<AuthBloc>().add(

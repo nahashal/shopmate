@@ -21,5 +21,6 @@ abstract class OrderRepository {
     required List<CartItem> items,
     required ShippingAddress address,
     required String paymentMethod,
+    String? paymentId,
   });
 }

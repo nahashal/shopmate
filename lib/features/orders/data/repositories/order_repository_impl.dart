@@ -35,6 +35,7 @@ class OrderRepositoryImpl implements OrderRepository {
     required List<CartItem> items,
     required ShippingAddress address,
     required String paymentMethod,
+    String? paymentId,
   }) async {
     final orderRef = _orders(userId).doc(); // Firestore creates the ID
     final subtotal = items.fold<double>(0, (sum, item) => sum + item.total);
@@ -61,6 +62,8 @@ class OrderRepositoryImpl implements OrderRepository {
       'subtotal': subtotal,
       'shippingFee': 0.0,
       'paymentMethod': paymentMethod,
+      'paymentId': paymentId,
+      'paymentStatus': paymentId != null ? 'paid' : 'pending',
       'status': OrderStatus.placed.name,
       'createdAt': Timestamp.now(),
     });
@@ -181,6 +184,7 @@ class OrderRepositoryImpl implements OrderRepository {
       ),
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       request: _requestFromMap(data['request']),
+      paymentId: data['paymentId'] as String?,
     );
   }
 }

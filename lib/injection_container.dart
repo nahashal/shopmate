@@ -33,10 +33,15 @@ import 'features/orders/presentation/bloc/orders_bloc.dart';
 import 'features/addresses/data/repositories/address_repository_impl.dart';
 import 'features/addresses/domain/repositories/address_repository.dart';
 import 'features/addresses/presentation/bloc/address_bloc.dart';
+import 'features/payments/data/razorpay_payment_gateway.dart';
+import 'features/payments/domain/repositories/payment_gateway.dart';
 
 final getIt = GetIt.instance;
 
 void setupDependencies() {
+  // Payments
+  getIt.registerFactory<PaymentGateway>(() => RazorpayPaymentGateway());
+
   getIt.registerFactory<OrderRequestBloc>(
     () => OrderRequestBloc(getIt<OrderRepository>()),
   );

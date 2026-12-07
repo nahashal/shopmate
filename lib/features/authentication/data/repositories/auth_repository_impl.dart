@@ -39,6 +39,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     try {
+      //firebase creates the account on its servers
       final credential = await _firebaseAuth.createUserWithEmailAndPassword(
         email: email.trim(),
         password: password,
@@ -48,6 +49,7 @@ class AuthRepositoryImpl implements AuthRepository {
       await credential.user!.updateDisplayName(name.trim());
       await credential.user!.reload();
 
+      //convert firbase user to appuser
       return _toAppUser(_firebaseAuth.currentUser)!;
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(_messageFor(e.code));
