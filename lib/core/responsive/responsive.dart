@@ -1,0 +1,45 @@
+import 'package:flutter/widgets.dart';
+
+enum ScreenType { phone, tablet, desktop }
+
+/// Width limits between the three layouts (logical pixels).
+class Breakpoints {
+  Breakpoints._();
+
+  static const double tablet = 600;
+  static const double desktop = 1024;
+}
+
+/// Lets any widget ask "what screen am I on?" with `context.isPhone` etc.
+extension ResponsiveContext on BuildContext {
+  Size get screenSize => MediaQuery.sizeOf(this);
+  double get screenWidth => screenSize.width;
+
+  ScreenType get screenType {
+    final width = screenWidth;
+    if (width >= Breakpoints.desktop) return ScreenType.desktop;
+    if (width >= Breakpoints.tablet) return ScreenType.tablet;
+    return ScreenType.phone;
+  }
+
+  bool get isPhone => screenType == ScreenType.phone;
+  bool get isTablet => screenType == ScreenType.tablet;
+  bool get isDesktop => screenType == ScreenType.desktop;
+
+  bool get isLandscape =>
+      MediaQuery.orientationOf(this) == Orientation.landscape;
+
+  /// Pick a value per screen type. Tablet and desktop fall back
+  /// to the smaller size's value if you don't give one.
+  T responsive<T>({required T phone, T? tablet, T? desktop}) {
+    return switch (screenType) {
+      ScreenType.phone => phone,
+      ScreenType.tablet => tablet ?? phone,
+      ScreenType.desktop => desktop ?? tablet ?? phone,
+    };
+  }
+
+  /// Page side padding that grows on bigger screens.
+  double get pagePadding =>
+      responsive(phone: 16.0, tablet: 24.0, desktop: 32.0);
+}
