@@ -149,24 +149,7 @@ class _OrderCard extends StatelessWidget {
                   ),
                   if (order.isPaid) ...[
                     const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.cream,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Text(
-                        'Paid',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryDark,
-                        ),
-                      ),
-                    ),
+                    _PaymentBadge(order: order),
                   ],
                   const Spacer(),
                   Text(
@@ -226,6 +209,37 @@ class _EmptyOrders extends StatelessWidget {
               style: TextStyle(color: AppColors.textSecondary),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PaymentBadge extends StatelessWidget {
+  final ShopOrder order;
+
+  const _PaymentBadge({required this.order});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = order.isRefunded
+        ? Colors.blueGrey
+        : order.isRefundPending
+        ? Colors.orange
+        : AppColors.primaryDark;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        order.paymentLabel,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: color,
         ),
       ),
     );

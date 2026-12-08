@@ -60,6 +60,16 @@ class ShopOrder extends Equatable {
   bool get canReturnOrExchange => status == OrderStatus.delivered;
 
   bool get isPaid => paymentId != null;
+  bool get isRefundPending => refundStatus == 'pending';
+  bool get isRefunded => refundStatus == 'refunded';
+
+  /// What the customer should see about their money right now.
+  String get paymentLabel {
+    if (isRefunded) return 'Refunded';
+    if (isRefundPending) return 'Refund pending';
+    if (isPaid) return 'Paid';
+    return 'Pay on delivery';
+  }
 
   @override
   List<Object?> get props => [

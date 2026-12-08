@@ -152,19 +152,9 @@ class OrderDetailsPage extends StatelessWidget {
                 child: Column(
                   children: [
                     _row('Method', current.paymentMethod),
-                    _row(
-                      'Payment status',
-                      current.isPaid ? 'Paid' : 'Pay on delivery',
-                    ),
+                    _row('Payment status', current.paymentLabel),
                     if (current.isPaid)
                       _PaymentIdRow(paymentId: current.paymentId!),
-                    if (current.refundStatus != null)
-                      _row(
-                        'Refund',
-                        current.refundStatus == 'refunded'
-                            ? 'Refunded'
-                            : 'Pending',
-                      ),
                     const Divider(height: 24),
                     _row(
                       'Subtotal',
