@@ -10,6 +10,7 @@ import '../bloc/order_request_bloc.dart';
 import '../bloc/order_request_event.dart';
 import '../bloc/order_request_state.dart';
 import '../utils/order_formatters.dart';
+import '../../../../core/utils/currency.dart';
 
 class OrderRequestPage extends StatelessWidget {
   final ShopOrder order;
@@ -78,6 +79,16 @@ class _OrderRequestViewState extends State<_OrderRequestView> {
         ),
       ),
     );
+  }
+
+  /// What happens next. Paid orders get a refund message instead.
+  String _noteFor(ShopOrder order, OrderRequestType type) {
+    if (order.isPaid && type != OrderRequestType.exchange) {
+      return 'You paid ${Currency.inr(order.total)} online. Once approved, '
+          'the refund goes back to your original payment method '
+          'within 5–7 working days.';
+    }
+    return type.note;
   }
 
   @override
@@ -219,7 +230,7 @@ class _OrderRequestViewState extends State<_OrderRequestView> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      type.note,
+                      _noteFor(order, type),
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         height: 1.4,

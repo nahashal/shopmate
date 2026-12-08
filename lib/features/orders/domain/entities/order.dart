@@ -31,6 +31,10 @@ class ShopOrder extends Equatable {
   /// Razorpay payment ID (e.g. "pay_29QQoUBi66xm2f"). Null for cash on delivery.
   final String? paymentId;
 
+  /// For paid orders that were cancelled or returned:
+  /// "pending" (refund owed) or "refunded" (shop has refunded it).
+  final String? refundStatus;
+
   const ShopOrder({
     required this.id,
     required this.items,
@@ -42,6 +46,7 @@ class ShopOrder extends Equatable {
     required this.createdAt,
     this.request,
     this.paymentId,
+    this.refundStatus,
   });
 
   double get total => subtotal + shippingFee;
@@ -69,5 +74,6 @@ class ShopOrder extends Equatable {
     request,
     request,
     paymentId,
+    refundStatus,
   ];
 }

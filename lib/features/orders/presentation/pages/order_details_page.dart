@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/order.dart';
@@ -151,6 +152,19 @@ class OrderDetailsPage extends StatelessWidget {
                 child: Column(
                   children: [
                     _row('Method', current.paymentMethod),
+                    _row(
+                      'Payment status',
+                      current.isPaid ? 'Paid' : 'Pay on delivery',
+                    ),
+                    if (current.isPaid)
+                      _PaymentIdRow(paymentId: current.paymentId!),
+                    if (current.refundStatus != null)
+                      _row(
+                        'Refund',
+                        current.refundStatus == 'refunded'
+                            ? 'Refunded'
+                            : 'Pending',
+                      ),
                     const Divider(height: 24),
                     _row(
                       'Subtotal',
@@ -374,6 +388,51 @@ class _SectionTitle extends StatelessWidget {
           color: AppColors.textPrimary,
         ),
       ),
+    );
+  }
+}
+
+class _PaymentIdRow extends StatelessWidget {
+  final String paymentId;
+
+  const _PaymentIdRow({required this.paymentId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const Text(
+          'Payment ID',
+          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            paymentId,
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: AppColors.textPrimary,
+            ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Copy',
+          visualDensity: VisualDensity.compact,
+          icon: const Icon(Icons.copy, size: 18),
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: paymentId));
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context)
+              ..hideCurrentSnackBar()
+              ..showSnackBar(
+                const SnackBar(content: Text('Payment ID copied')),
+              );
+          },
+        ),
+      ],
     );
   }
 }

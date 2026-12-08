@@ -147,6 +147,27 @@ class _OrderCard extends StatelessWidget {
                     '${order.itemCount == 1 ? 'item' : 'items'}',
                     style: const TextStyle(color: AppColors.textSecondary),
                   ),
+                  if (order.isPaid) ...[
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.cream,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Paid',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                    ),
+                  ],
                   const Spacer(),
                   Text(
                     '\$${order.total.toStringAsFixed(2)}',

@@ -122,9 +122,14 @@ class OrderRepositoryImpl implements OrderRepository {
         throw OrderActionFailure(notAllowed);
       }
 
+      // A paid order that is cancelled or returned is owed a refund
+      final isPaid = snapshot.data()!['paymentId'] != null;
+      final needsRefund = isPaid && request.type != OrderRequestType.exchange;
+
       transaction.update(ref, {
         'status': newStatus.name,
         'request': _requestToMap(request),
+        if (needsRefund) 'refundStatus': 'pending',
       });
     });
   }
@@ -185,6 +190,7 @@ class OrderRepositoryImpl implements OrderRepository {
       createdAt: (data['createdAt'] as Timestamp).toDate(),
       request: _requestFromMap(data['request']),
       paymentId: data['paymentId'] as String?,
+      refundStatus: data['refundStatus'] as String?,
     );
   }
 }
