@@ -15,7 +15,6 @@ import 'injection_container.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  debugPrint('Razorpay key loaded: ${AppConfig.hasRazorpayKey}');
 
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 

@@ -39,6 +39,9 @@ import 'features/payments/domain/repositories/payment_gateway.dart';
 final getIt = GetIt.instance;
 
 void setupDependencies() {
+  getIt.registerFactory<CheckoutBloc>(
+    () => CheckoutBloc(getIt<OrderRepository>(), getIt<PaymentGateway>()),
+  );
   // Payments
   getIt.registerFactory<PaymentGateway>(() => RazorpayPaymentGateway());
 
@@ -63,9 +66,6 @@ void setupDependencies() {
   // Orders
   getIt.registerLazySingleton<OrderRepository>(
     () => OrderRepositoryImpl(FirebaseFirestore.instance),
-  );
-  getIt.registerFactory<CheckoutBloc>(
-    () => CheckoutBloc(getIt<OrderRepository>()),
   );
   // Cart
   getIt.registerLazySingleton<CartRepository>(

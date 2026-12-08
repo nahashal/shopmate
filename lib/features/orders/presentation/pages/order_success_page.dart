@@ -6,8 +6,13 @@ import 'orders_page.dart';
 
 class OrderSuccessPage extends StatelessWidget {
   final String orderId;
+  final bool paidOnline;
 
-  const OrderSuccessPage({super.key, required this.orderId});
+  const OrderSuccessPage({
+    super.key,
+    required this.orderId,
+    this.paidOnline = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -41,11 +46,16 @@ class OrderSuccessPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Thank you for shopping with ShopMate. '
-                  'Pay in cash when your order arrives.',
+                Text(
+                  paidOnline
+                      ? 'Payment received. Thank you for shopping with ShopMate!'
+                      : 'Thank you for shopping with ShopMate. '
+                            'Pay in cash when your order arrives.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary, height: 1.4),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 Container(
