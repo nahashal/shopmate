@@ -3,8 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../assistant/presentation/pages/assistant_page.dart';
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../assistant/presentation/pages/assistant_page.dart';
 import '../../../products/presentation/bloc/product_bloc.dart';
 import '../../../products/presentation/bloc/product_event.dart';
 import '../../../products/presentation/bloc/product_state.dart';
@@ -21,6 +22,9 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  /// Product cards aim for about this width, on any screen.
+  static const double _targetCardWidth = 220;
+
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   Timer? _searchDebounce;
@@ -76,8 +80,17 @@ class _HomePageState extends State<HomePage> {
     context.read<ProductBloc>().add(ProductCategorySelected(category));
   }
 
+  /// How many cards fit across, at about _targetCardWidth each.
+  int _gridColumns(double availableWidth) {
+    return (availableWidth / _targetCardWidth).floor().clamp(2, 6).toInt();
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Reading MediaQuery here means this rebuilds whenever the window
+    // is resized or the phone is rotated.
+    final sidePadding = context.contentPadding();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -114,8 +127,8 @@ class _HomePageState extends State<HomePage> {
             controller: _scrollController,
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
-              SliverToBoxAdapter(child: _buildHeader(state)),
-              ..._buildProductSlivers(state),
+              SliverToBoxAdapter(child: _buildHeader(state, sidePadding)),
+              ..._buildProductSlivers(state, sidePadding),
             ],
           );
         },
@@ -123,13 +136,13 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildHeader(ProductState state) {
+  Widget _buildHeader(ProductState state, double sidePadding) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(16, 12, 16, 12),
-          child: Text(
+        Padding(
+          padding: EdgeInsets.fromLTRB(sidePadding, 12, sidePadding, 12),
+          child: const Text(
             'Discover products',
             style: TextStyle(
               fontSize: 22,
@@ -138,13 +151,13 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
-          child: PromoBanner(),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: sidePadding),
+          child: const PromoBanner(),
         ),
         const SizedBox(height: 16),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: sidePadding),
           child: TextField(
             controller: _searchController,
             onChanged: _onSearchChanged,
@@ -173,6 +186,7 @@ class _HomePageState extends State<HomePage> {
             categories: ['all', ...state.categories],
             selectedCategory: state.selectedCategory,
             onCategorySelected: _onCategorySelected,
+            horizontalPadding: sidePadding,
           ),
           const SizedBox(height: 16),
         ],
@@ -180,7 +194,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  List<Widget> _buildProductSlivers(ProductState state) {
+  List<Widget> _buildProductSlivers(ProductState state, double sidePadding) {
     switch (state.status) {
       case ProductStatus.initial:
       case ProductStatus.loading:
@@ -238,15 +252,22 @@ class _HomePageState extends State<HomePage> {
           ];
         }
 
+        // Width left for the grid after the side padding
+        final gridWidth = context.screenWidth - sidePadding * 2;
+        final columns = _gridColumns(gridWidth);
+
         return [
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: sidePadding),
             sliver: SliverGrid.builder(
               itemCount: state.products.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 16,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: columns,
+                crossAxisSpacing: context.responsive(
+                  phone: 12.0,
+                  desktop: 16.0,
+                ),
+                mainAxisSpacing: context.responsive(phone: 16.0, desktop: 20.0),
                 childAspectRatio: 0.68,
               ),
               itemBuilder: (context, index) {

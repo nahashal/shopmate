@@ -6,12 +6,14 @@ class CategorySelector extends StatelessWidget {
   final List<String> categories;
   final String selectedCategory;
   final ValueChanged<String> onCategorySelected;
+  final double horizontalPadding;
 
   const CategorySelector({
     super.key,
     required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
+    this.horizontalPadding = 16,
   });
 
   @override
@@ -20,7 +22,7 @@ class CategorySelector extends StatelessWidget {
       height: 42,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         itemCount: categories.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {

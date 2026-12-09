@@ -42,4 +42,11 @@ extension ResponsiveContext on BuildContext {
   /// Page side padding that grows on bigger screens.
   double get pagePadding =>
       responsive(phone: 16.0, tablet: 24.0, desktop: 32.0);
+
+  /// Side padding that keeps content at most [maxContentWidth] wide
+  /// and centred, but never less than [pagePadding].
+  double contentPadding({double maxContentWidth = 1200}) {
+    final extra = (screenWidth - maxContentWidth) / 2;
+    return extra > pagePadding ? extra : pagePadding;
+  }
 }
