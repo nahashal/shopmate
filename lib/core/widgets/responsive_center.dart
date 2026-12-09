@@ -17,6 +17,9 @@ class ResponsiveCenter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
+      // Take only the child's height, not all available height.
+      // Needed when used inside bottomNavigationBar.
+      heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: Padding(padding: padding, child: child),

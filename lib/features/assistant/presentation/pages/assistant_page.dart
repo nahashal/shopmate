@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/responsive_center.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../injection_container.dart';
 import '../bloc/assistant_bloc.dart';
@@ -93,51 +94,54 @@ class _AssistantViewState extends State<_AssistantView> {
             ),
           ],
         ),
-        body: Column(
-          children: [
-            Expanded(
-              child: BlocBuilder<AssistantBloc, AssistantState>(
-                builder: (context, state) {
-                  if (state.messages.isEmpty) {
-                    return _Welcome(
-                      suggestions: _suggestions,
-                      onSuggestionTap: _send,
+        body: ResponsiveCenter(
+          maxWidth: 800,
+          child: Column(
+            children: [
+              Expanded(
+                child: BlocBuilder<AssistantBloc, AssistantState>(
+                  builder: (context, state) {
+                    if (state.messages.isEmpty) {
+                      return _Welcome(
+                        suggestions: _suggestions,
+                        onSuggestionTap: _send,
+                      );
+                    }
+
+                    final showTyping = state.isWaitingForReply;
+                    final itemCount =
+                        state.messages.length + (showTyping ? 1 : 0);
+
+                    // reverse: true keeps the newest message at the bottom
+                    // and scrolls there automatically.
+                    return ListView.separated(
+                      reverse: true,
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                      itemCount: itemCount,
+                      separatorBuilder: (context, index) =>
+                          const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        if (showTyping && index == 0) {
+                          return const _TypingIndicator();
+                        }
+
+                        final offset = showTyping ? 1 : 0;
+                        final message =
+                            state.messages[state.messages.length -
+                                1 -
+                                (index - offset)];
+
+                        return ChatBubble(message: message);
+                      },
                     );
-                  }
-
-                  final showTyping = state.isWaitingForReply;
-                  final itemCount =
-                      state.messages.length + (showTyping ? 1 : 0);
-
-                  // reverse: true keeps the newest message at the bottom
-                  // and scrolls there automatically.
-                  return ListView.separated(
-                    reverse: true,
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-                    itemCount: itemCount,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 12),
-                    itemBuilder: (context, index) {
-                      if (showTyping && index == 0) {
-                        return const _TypingIndicator();
-                      }
-
-                      final offset = showTyping ? 1 : 0;
-                      final message =
-                          state.messages[state.messages.length -
-                              1 -
-                              (index - offset)];
-
-                      return ChatBubble(message: message);
-                    },
-                  );
-                },
+                  },
+                ),
               ),
-            ),
-            _InputBar(controller: _controller, onSend: _send),
-          ],
+              _InputBar(controller: _controller, onSend: _send),
+            ],
+          ),
         ),
       ),
     );

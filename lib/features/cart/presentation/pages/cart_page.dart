@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
+import 'package:shopmate/core/widgets/responsive_center.dart';
 import '../../../orders/presentation/pages/checkout_page.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../bloc/cart_bloc.dart';
@@ -31,24 +31,29 @@ class CartPage extends StatelessWidget {
                 ),
             ],
           ),
-          body: state.isLoading
-              ? const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                )
-              : state.isEmpty
-              ? _EmptyCart(onStartShopping: onStartShopping)
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  itemCount: state.items.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    return CartItemTile(item: state.items[index]);
-                  },
-                ),
+          body: ResponsiveCenter(
+            maxWidth: 600,
+            child: state.isLoading
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
+                : state.isEmpty
+                ? _EmptyCart(onStartShopping: onStartShopping)
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                    itemCount: state.items.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      return CartItemTile(item: state.items[index]);
+                    },
+                  ),
+          ),
           bottomNavigationBar: state.isEmpty || state.isLoading
               ? null
-              : _CartSummary(subtotal: state.subtotal),
+              : ResponsiveCenter
+              (maxWidth: 720
+              ,child: _CartSummary(subtotal: state.subtotal)),
         );
       },
     );

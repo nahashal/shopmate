@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopmate/core/widgets/responsive_center.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../authentication/presentation/bloc/auth_bloc.dart';
@@ -48,49 +49,52 @@ class SettingsPage extends StatelessWidget {
                   )
                 : null,
           ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-            children: [
-              const _SectionTitle('Account'),
-              _SettingsGroup(
-                children: [
-                  _SettingsTile(
-                    icon: Icons.person_outline,
-                    title: 'Name',
-                    subtitle: name,
-                    onTap: state.isSubmitting
-                        ? null
-                        : () => _editName(context, user?.displayName ?? ''),
-                  ),
-                  _SettingsTile(
-                    icon: Icons.email_outlined,
-                    title: 'Email',
-                    subtitle: email,
-                    showChevron: false,
-                  ),
-                  _SettingsTile(
-                    icon: Icons.lock_outline,
-                    title: 'Change password',
-                    subtitle: 'We\'ll email you a reset link',
-                    onTap: state.isSubmitting || email.isEmpty
-                        ? null
-                        : () => _confirmPasswordReset(context, email),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              const _SectionTitle('App'),
-              _SettingsGroup(
-                children: [
-                  _SettingsTile(
-                    icon: Icons.info_outline,
-                    title: 'About ShopMate',
-                    subtitle: 'Version $_appVersion',
-                    onTap: () => _showAbout(context),
-                  ),
-                ],
-              ),
-            ],
+          body: ResponsiveCenter(
+            maxWidth: 600,
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              children: [
+                const _SectionTitle('Account'),
+                _SettingsGroup(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.person_outline,
+                      title: 'Name',
+                      subtitle: name,
+                      onTap: state.isSubmitting
+                          ? null
+                          : () => _editName(context, user?.displayName ?? ''),
+                    ),
+                    _SettingsTile(
+                      icon: Icons.email_outlined,
+                      title: 'Email',
+                      subtitle: email,
+                      showChevron: false,
+                    ),
+                    _SettingsTile(
+                      icon: Icons.lock_outline,
+                      title: 'Change password',
+                      subtitle: 'We\'ll email you a reset link',
+                      onTap: state.isSubmitting || email.isEmpty
+                          ? null
+                          : () => _confirmPasswordReset(context, email),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                const _SectionTitle('App'),
+                _SettingsGroup(
+                  children: [
+                    _SettingsTile(
+                      icon: Icons.info_outline,
+                      title: 'About ShopMate',
+                      subtitle: 'Version $_appVersion',
+                      onTap: () => _showAbout(context),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },

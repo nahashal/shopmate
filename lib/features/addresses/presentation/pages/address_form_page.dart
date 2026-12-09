@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopmate/core/widgets/responsive_center.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../authentication/presentation/bloc/auth_bloc.dart';
@@ -97,108 +98,114 @@ class _AddressFormPageState extends State<AddressFormPage> {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final label in _labels)
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: _label == label,
-                    onSelected: (_) => setState(() => _label = label),
-                    selectedColor: AppColors.primary,
-                    backgroundColor: AppColors.surface,
-                    side: BorderSide.none,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
+      body: ResponsiveCenter(
+        maxWidth: 600,
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final label in _labels)
+                    ChoiceChip(
+                      label: Text(label),
+                      selected: _label == label,
+                      onSelected: (_) => setState(() => _label = label),
+                      selectedColor: AppColors.primary,
+                      backgroundColor: AppColors.surface,
+                      side: BorderSide.none,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              AuthTextField(
+                controller: _nameController,
+                label: 'Full name',
+                icon: Icons.person_outline,
+                keyboardType: TextInputType.name,
+                validator: (v) => AddressValidators.required(v, 'name'),
+              ),
+              const SizedBox(height: 12),
+              AuthTextField(
+                controller: _phoneController,
+                label: 'Phone number',
+                icon: Icons.phone_outlined,
+                keyboardType: TextInputType.phone,
+                validator: AddressValidators.phone,
+              ),
+              const SizedBox(height: 12),
+              AuthTextField(
+                controller: _addressController,
+                label: 'House, street, area',
+                icon: Icons.home_outlined,
+                keyboardType: TextInputType.streetAddress,
+                validator: (v) => AddressValidators.required(v, 'address'),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: AuthTextField(
+                      controller: _cityController,
+                      label: 'City',
+                      icon: Icons.location_city_outlined,
+                      validator: (v) => AddressValidators.required(v, 'city'),
                     ),
                   ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            AuthTextField(
-              controller: _nameController,
-              label: 'Full name',
-              icon: Icons.person_outline,
-              keyboardType: TextInputType.name,
-              validator: (v) => AddressValidators.required(v, 'name'),
-            ),
-            const SizedBox(height: 12),
-            AuthTextField(
-              controller: _phoneController,
-              label: 'Phone number',
-              icon: Icons.phone_outlined,
-              keyboardType: TextInputType.phone,
-              validator: AddressValidators.phone,
-            ),
-            const SizedBox(height: 12),
-            AuthTextField(
-              controller: _addressController,
-              label: 'House, street, area',
-              icon: Icons.home_outlined,
-              keyboardType: TextInputType.streetAddress,
-              validator: (v) => AddressValidators.required(v, 'address'),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: AuthTextField(
-                    controller: _cityController,
-                    label: 'City',
-                    icon: Icons.location_city_outlined,
-                    validator: (v) => AddressValidators.required(v, 'city'),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: AuthTextField(
+                      controller: _pinController,
+                      label: 'PIN',
+                      icon: Icons.pin_drop_outlined,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                      validator: AddressValidators.pin,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: AuthTextField(
-                    controller: _pinController,
-                    label: 'PIN',
-                    icon: Icons.pin_drop_outlined,
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.done,
-                    validator: AddressValidators.pin,
+                ],
+              ),
+              const SizedBox(height: 12),
+              Material(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                child: SwitchListTile(
+                  value: _isDefault,
+                  onChanged: (value) => setState(() => _isDefault = value),
+                  activeTrackColor: AppColors.primary,
+                  title: const Text(
+                    'Set as default address',
+                    style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Material(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              child: SwitchListTile(
-                value: _isDefault,
-                onChanged: (value) => setState(() => _isDefault = value),
-                activeTrackColor: AppColors.primary,
-                title: const Text(
-                  'Set as default address',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: const Text('Used automatically at checkout'),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  subtitle: const Text('Used automatically at checkout'),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            height: 52,
-            child: ElevatedButton(
-              onPressed: _save,
-              child: Text(_isEditing ? 'Save changes' : 'Save address'),
+        child: ResponsiveCenter(
+          maxWidth: 600,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                onPressed: _save,
+                child: Text(_isEditing ? 'Save changes' : 'Save address'),
+              ),
             ),
           ),
         ),

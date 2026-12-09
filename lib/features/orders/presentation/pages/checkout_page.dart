@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/currency.dart';
+import '../../../../core/widgets/responsive_center.dart';
 import '../../../../injection_container.dart';
 import '../../../addresses/domain/entities/saved_address.dart';
 import '../../../addresses/presentation/bloc/address_bloc.dart';
@@ -186,6 +188,8 @@ class _CheckoutViewState extends State<_CheckoutView> {
         : 'Place order · \$${_subtotal.toStringAsFixed(2)}';
   }
 
+  // ── Build ──────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<CheckoutBloc, CheckoutState>(
@@ -213,6 +217,8 @@ class _CheckoutViewState extends State<_CheckoutView> {
         }
       },
       builder: (context, state) {
+        final twoColumns = context.isDesktop;
+
         // Block the back button while paying or saving
         return PopScope(
           canPop: !state.isBusy,
@@ -225,185 +231,243 @@ class _CheckoutViewState extends State<_CheckoutView> {
             ),
             body: Form(
               key: _formKey,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                children: [
-                  // ── Shipping address ────────────────────────────
-                  Row(
-                    children: [
-                      const Expanded(child: _SectionTitle('Shipping address')),
-                      if (context
-                          .watch<AddressBloc>()
-                          .state
-                          .addresses
-                          .isNotEmpty)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: TextButton.icon(
-                            onPressed: () => _pickSavedAddress(
-                              context.read<AddressBloc>().state.addresses,
-                            ),
-                            icon: const Icon(Icons.bookmark_outline, size: 18),
-                            label: const Text('Saved'),
-                          ),
-                        ),
-                    ],
-                  ),
-                  AuthTextField(
-                    controller: _nameController,
-                    label: 'Full name',
-                    icon: Icons.person_outline,
-                    keyboardType: TextInputType.name,
-                    validator: (value) => _required(value, 'name'),
-                  ),
-                  const SizedBox(height: 12),
-                  AuthTextField(
-                    controller: _phoneController,
-                    label: 'Phone number',
-                    icon: Icons.phone_outlined,
-                    keyboardType: TextInputType.phone,
-                    validator: _phone,
-                  ),
-                  const SizedBox(height: 12),
-                  AuthTextField(
-                    controller: _addressController,
-                    label: 'House, street, area',
-                    icon: Icons.home_outlined,
-                    keyboardType: TextInputType.streetAddress,
-                    validator: (value) => _required(value, 'address'),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: AuthTextField(
-                          controller: _cityController,
-                          label: 'City',
-                          icon: Icons.location_city_outlined,
-                          validator: (value) => _required(value, 'city'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 2,
-                        child: AuthTextField(
-                          controller: _pinController,
-                          label: 'PIN',
-                          icon: Icons.pin_drop_outlined,
-                          keyboardType: TextInputType.number,
-                          textInputAction: TextInputAction.done,
-                          validator: _pin,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 28),
-
-                  // ── Payment ─────────────────────────────────────
-                  const _SectionTitle('Payment'),
-                  _PaymentOption(
-                    method: PaymentMethod.online,
-                    icon: Icons.account_balance_wallet_outlined,
-                    selected: _paymentMethod == PaymentMethod.online,
-                    enabled: _onlineAvailable && !state.isBusy,
-                    disabledNote: _onlineAvailable
-                        ? null
-                        : 'Not available on this device',
-                    onTap: () =>
-                        setState(() => _paymentMethod = PaymentMethod.online),
-                  ),
-                  const SizedBox(height: 10),
-                  _PaymentOption(
-                    method: PaymentMethod.cashOnDelivery,
-                    icon: Icons.payments_outlined,
-                    selected: _paymentMethod == PaymentMethod.cashOnDelivery,
-                    // Can't switch to COD after paying online
-                    enabled: !state.isBusy && state.paidPaymentId == null,
-                    onTap: () => setState(
-                      () => _paymentMethod = PaymentMethod.cashOnDelivery,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-
-                  // ── Order summary ───────────────────────────────
-                  const _SectionTitle('Order summary'),
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      children: [
-                        for (final item in _items)
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    '${item.product.title} × ${item.quantity}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  '\$${item.total.toStringAsFixed(2)}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.textPrimary,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        const Divider(height: 24),
-                        _summaryRow(
-                          'Subtotal',
-                          '\$${_subtotal.toStringAsFixed(2)}',
-                        ),
-                        _summaryRow('Shipping', 'Free'),
-                        const SizedBox(height: 4),
-                        _summaryRow(
-                          'Total',
-                          '\$${_subtotal.toStringAsFixed(2)}',
-                          isTotal: true,
-                        ),
-                        if (_paymentMethod == PaymentMethod.online)
-                          _summaryRow('You pay (INR)', Currency.inr(_subtotal)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              child: twoColumns
+                  ? _buildTwoColumns(state)
+                  : _buildOneColumn(state),
             ),
-            bottomNavigationBar: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                child: SizedBox(
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: state.isBusy ? null : _placeOrder,
-                    child: state.status == CheckoutStatus.submitting
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2.5),
-                          )
-                        : Text(_buttonLabel(state)),
+            // On desktop the button lives in the summary column instead
+            bottomNavigationBar: twoColumns
+                ? null
+                : SafeArea(
+                    child: ResponsiveCenter(
+                      maxWidth: 640,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        child: _buildPayButton(state),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ),
           ),
         );
       },
+    );
+  }
+
+  /// Phones and tablets: everything in one centred column.
+  Widget _buildOneColumn(CheckoutState state) {
+    return ResponsiveCenter(
+      maxWidth: 640,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          ..._addressSection(),
+          const SizedBox(height: 28),
+          ..._paymentSection(state),
+          const SizedBox(height: 28),
+          ..._summarySection(),
+        ],
+      ),
+    );
+  }
+
+  /// Desktop: form on the left, summary + Pay button on the right.
+  Widget _buildTwoColumns(CheckoutState state) {
+    final padding = context.pagePadding;
+
+    return ResponsiveCenter(
+      maxWidth: 1100,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.all(padding),
+              children: [
+                ..._addressSection(),
+                const SizedBox(height: 28),
+                ..._paymentSection(state),
+              ],
+            ),
+          ),
+          SizedBox(
+            width: 380,
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(0, padding, padding, padding),
+              children: [
+                ..._summarySection(),
+                const SizedBox(height: 20),
+                _buildPayButton(state),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Sections (used by both layouts) ────────────────────────────────
+
+  List<Widget> _addressSection() {
+    return [
+      Row(
+        children: [
+          const Expanded(child: _SectionTitle('Shipping address')),
+          if (context.watch<AddressBloc>().state.addresses.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: TextButton.icon(
+                onPressed: () => _pickSavedAddress(
+                  context.read<AddressBloc>().state.addresses,
+                ),
+                icon: const Icon(Icons.bookmark_outline, size: 18),
+                label: const Text('Saved'),
+              ),
+            ),
+        ],
+      ),
+      AuthTextField(
+        controller: _nameController,
+        label: 'Full name',
+        icon: Icons.person_outline,
+        keyboardType: TextInputType.name,
+        validator: (value) => _required(value, 'name'),
+      ),
+      const SizedBox(height: 12),
+      AuthTextField(
+        controller: _phoneController,
+        label: 'Phone number',
+        icon: Icons.phone_outlined,
+        keyboardType: TextInputType.phone,
+        validator: _phone,
+      ),
+      const SizedBox(height: 12),
+      AuthTextField(
+        controller: _addressController,
+        label: 'House, street, area',
+        icon: Icons.home_outlined,
+        keyboardType: TextInputType.streetAddress,
+        validator: (value) => _required(value, 'address'),
+      ),
+      const SizedBox(height: 12),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 3,
+            child: AuthTextField(
+              controller: _cityController,
+              label: 'City',
+              icon: Icons.location_city_outlined,
+              validator: (value) => _required(value, 'city'),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: AuthTextField(
+              controller: _pinController,
+              label: 'PIN',
+              icon: Icons.pin_drop_outlined,
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              validator: _pin,
+            ),
+          ),
+        ],
+      ),
+    ];
+  }
+
+  List<Widget> _paymentSection(CheckoutState state) {
+    return [
+      const _SectionTitle('Payment'),
+      _PaymentOption(
+        method: PaymentMethod.online,
+        icon: Icons.account_balance_wallet_outlined,
+        selected: _paymentMethod == PaymentMethod.online,
+        enabled: _onlineAvailable && !state.isBusy,
+        disabledNote: _onlineAvailable ? null : 'Not available on this device',
+        onTap: () => setState(() => _paymentMethod = PaymentMethod.online),
+      ),
+      const SizedBox(height: 10),
+      _PaymentOption(
+        method: PaymentMethod.cashOnDelivery,
+        icon: Icons.payments_outlined,
+        selected: _paymentMethod == PaymentMethod.cashOnDelivery,
+        // Can't switch to COD after paying online
+        enabled: !state.isBusy && state.paidPaymentId == null,
+        onTap: () =>
+            setState(() => _paymentMethod = PaymentMethod.cashOnDelivery),
+      ),
+    ];
+  }
+
+  List<Widget> _summarySection() {
+    return [
+      const _SectionTitle('Order summary'),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Column(
+          children: [
+            for (final item in _items)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${item.product.title} × ${item.quantity}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.textPrimary),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      '\$${item.total.toStringAsFixed(2)}',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const Divider(height: 24),
+            _summaryRow('Subtotal', '\$${_subtotal.toStringAsFixed(2)}'),
+            _summaryRow('Shipping', 'Free'),
+            const SizedBox(height: 4),
+            _summaryRow(
+              'Total',
+              '\$${_subtotal.toStringAsFixed(2)}',
+              isTotal: true,
+            ),
+            if (_paymentMethod == PaymentMethod.online)
+              _summaryRow('You pay (INR)', Currency.inr(_subtotal)),
+          ],
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildPayButton(CheckoutState state) {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: ElevatedButton(
+        onPressed: state.isBusy ? null : _placeOrder,
+        child: state.status == CheckoutStatus.submitting
+            ? const SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(strokeWidth: 2.5),
+              )
+            : Text(_buttonLabel(state)),
+      ),
     );
   }
 

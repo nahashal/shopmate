@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/order.dart';
 import '../../domain/entities/order_request.dart';
@@ -33,7 +34,8 @@ class OrderDetailsPage extends StatelessWidget {
             ),
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            // Normal padding on phones; centres content at 720 on wide screens
+            padding: context.centeredPadding(maxWidth: 720),
             children: [
               // Status and date
               _Card(
@@ -183,7 +185,7 @@ class OrderDetailsPage extends StatelessWidget {
     );
   }
 
-  //buttons based on order status
+  // Buttons based on order status
   Widget? _buildActions(BuildContext context, ShopOrder order) {
     if (order.canCancel) {
       return _ActionBar(
@@ -335,7 +337,8 @@ class _ActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        // Lines the buttons up with the centred content above
+        padding: context.centeredPadding(maxWidth: 720, top: 8, bottom: 12),
         child: SizedBox(height: 52, child: Row(children: children)),
       ),
     );

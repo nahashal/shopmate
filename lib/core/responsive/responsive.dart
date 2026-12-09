@@ -49,4 +49,26 @@ extension ResponsiveContext on BuildContext {
     final extra = (screenWidth - maxContentWidth) / 2;
     return extra > pagePadding ? extra : pagePadding;
   }
+
+  /// How many grid columns fit, aiming for cards about [itemWidth] wide.
+  int gridColumns({
+    double itemWidth = 220,
+    double sidePadding = 0,
+    int min = 2,
+    int max = 6,
+  }) {
+    final available = screenWidth - sidePadding * 2;
+    return (available / itemWidth).floor().clamp(min, max).toInt();
+  }
+
+  /// Padding for a list/page that centres its content at [maxWidth].
+  /// On phones this is just normal 16-ish side padding.
+  EdgeInsets centeredPadding({
+    required double maxWidth,
+    double top = 8,
+    double bottom = 24,
+  }) {
+    final side = contentPadding(maxContentWidth: maxWidth);
+    return EdgeInsets.fromLTRB(side, top, side, bottom);
+  }
 }

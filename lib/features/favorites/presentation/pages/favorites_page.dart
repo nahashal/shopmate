@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopmate/core/responsive/responsive.dart';
+
+import '../../../../core/widgets/responsive_center.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../products/presentation/pages/product_details_page.dart';
@@ -53,11 +56,13 @@ class FavoritesPage extends StatelessWidget {
       return _EmptyFavorites(onStartShopping: onStartShopping);
     }
 
+    final sidePadding = context.contentPadding();
+
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: EdgeInsets.fromLTRB(sidePadding, 8, sidePadding, 24),
       itemCount: state.favorites.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: context.gridColumns(sidePadding: sidePadding),
         crossAxisSpacing: 12,
         mainAxisSpacing: 16,
         childAspectRatio: 0.68,

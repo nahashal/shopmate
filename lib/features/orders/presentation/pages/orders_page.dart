@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopmate/core/widgets/responsive_center.dart';
 
+import '../../../../core/responsive/responsive.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../injection_container.dart';
 import '../../../authentication/presentation/bloc/auth_bloc.dart';
@@ -29,36 +31,39 @@ class OrdersPage extends StatelessWidget {
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
-        body: BlocBuilder<OrdersBloc, OrdersState>(
-          builder: (context, state) {
-            switch (state.status) {
-              case OrdersStatus.loading:
-                return const Center(
-                  child: CircularProgressIndicator(color: AppColors.primary),
-                );
+        body: ResponsiveCenter(
+          maxWidth: 720,
+          child: BlocBuilder<OrdersBloc, OrdersState>(
+            builder: (context, state) {
+              switch (state.status) {
+                case OrdersStatus.loading:
+                  return const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  );
 
-              case OrdersStatus.failure:
-                return Center(
-                  child: Text(
-                    state.errorMessage ?? 'Something went wrong.',
-                    style: const TextStyle(color: AppColors.textSecondary),
-                  ),
-                );
+                case OrdersStatus.failure:
+                  return Center(
+                    child: Text(
+                      state.errorMessage ?? 'Something went wrong.',
+                      style: const TextStyle(color: AppColors.textSecondary),
+                    ),
+                  );
 
-              case OrdersStatus.loaded:
-                if (state.orders.isEmpty) return const _EmptyOrders();
+                case OrdersStatus.loaded:
+                  if (state.orders.isEmpty) return const _EmptyOrders();
 
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  itemCount: state.orders.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    return _OrderCard(order: state.orders[index]);
-                  },
-                );
-            }
-          },
+                  return ListView.separated(
+                    padding: context.centeredPadding(maxWidth: 720),
+                    itemCount: state.orders.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      return _OrderCard(order: state.orders[index]);
+                    },
+                  );
+              }
+            },
+          ),
         ),
       ),
     );
