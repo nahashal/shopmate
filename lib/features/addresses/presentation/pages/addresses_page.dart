@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopmate/core/widgets/responsive_center.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/saved_address.dart';
@@ -43,7 +44,10 @@ class AddressesPage extends StatelessWidget {
             icon: const Icon(Icons.add),
             label: const Text('Add address'),
           ),
-          body: _buildBody(context, state),
+          body: ResponsiveCenter(
+            maxWidth: 720,
+            child: _buildBody(context, state),
+          ),
         );
       },
     );

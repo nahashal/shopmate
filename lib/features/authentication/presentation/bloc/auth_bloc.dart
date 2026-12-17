@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/crash/crash_reporter.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/failures/auth_failure.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -22,7 +23,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // Listen to Firebase for as long as the app is running.
     await emit.forEach<AppUser?>(
       _authRepository.authStateChanges,
-      onData: (user) => _stateFor(user),
+      onData: (user) {
+        // Tag crash reports with who is signed in: the uid only, never the email.
+        // On sign-out user is null, so the tag is cleared.
+        CrashReporter.setUser(user?.id);
+        return _stateFor(user);
+      },
     );
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/crash/crash_reporter.dart';
 import '../../domain/entities/chat_message.dart';
 import '../../domain/failures/assistant_failure.dart';
 import '../../domain/repositories/assistant_repository.dart';
@@ -34,6 +35,9 @@ class AssistantBloc extends Bloc<AssistantEvent, AssistantState> {
 
     final conversationId = _conversationId;
 
+    // Never log what the user typed: only that a message was sent.
+    CrashReporter.log('Assistant message sent (${text.length} chars)');
+
     // Show the user's message straight away
     emit(
       state.copyWith(
@@ -63,8 +67,21 @@ class AssistantBloc extends Bloc<AssistantEvent, AssistantState> {
       if (emit.isDone || conversationId != _conversationId) return;
       emit(state.copyWith(isSending: false));
     } catch (error, stackTrace) {
-      debugPrint('ASSISTANT ERROR: $error');
-      debugPrint('$stackTrace');
+      if (kDebugMode) {
+        debugPrint('ASSISTANT ERROR: $error');
+        debugPrint('$stackTrace');
+      }
+
+      // "Busy" is Gemini being overloaded, not our bug, so don't report it.
+      if (error is! AssistantBusyFailure) {
+        CrashReporter.recordError(
+          error,
+          stackTrace,
+          reason: replyShown
+              ? 'Assistant stream broke mid-reply'
+              : 'Assistant reply failed',
+        );
+      }
 
       if (emit.isDone || conversationId != _conversationId) return;
 

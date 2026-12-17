@@ -5,7 +5,6 @@ enum ScreenType { phone, tablet, desktop }
 /// Width limits between the three layouts (logical pixels).
 class Breakpoints {
   Breakpoints._();
-
   static const double tablet = 600;
   static const double desktop = 1024;
 }
@@ -25,7 +24,6 @@ extension ResponsiveContext on BuildContext {
   bool get isPhone => screenType == ScreenType.phone;
   bool get isTablet => screenType == ScreenType.tablet;
   bool get isDesktop => screenType == ScreenType.desktop;
-
   bool get isLandscape =>
       MediaQuery.orientationOf(this) == Orientation.landscape;
 
@@ -50,17 +48,6 @@ extension ResponsiveContext on BuildContext {
     return extra > pagePadding ? extra : pagePadding;
   }
 
-  /// How many grid columns fit, aiming for cards about [itemWidth] wide.
-  int gridColumns({
-    double itemWidth = 220,
-    double sidePadding = 0,
-    int min = 2,
-    int max = 6,
-  }) {
-    final available = screenWidth - sidePadding * 2;
-    return (available / itemWidth).floor().clamp(min, max).toInt();
-  }
-
   /// Padding for a list/page that centres its content at [maxWidth].
   /// On phones this is just normal 16-ish side padding.
   EdgeInsets centeredPadding({
@@ -70,5 +57,16 @@ extension ResponsiveContext on BuildContext {
   }) {
     final side = contentPadding(maxContentWidth: maxWidth);
     return EdgeInsets.fromLTRB(side, top, side, bottom);
+  }
+
+  /// How many grid columns fit, aiming for cards about [itemWidth] wide.
+  int gridColumns({
+    double itemWidth = 220,
+    double sidePadding = 0,
+    int min = 2,
+    int max = 6,
+  }) {
+    final available = screenWidth - sidePadding * 2;
+    return (available / itemWidth).floor().clamp(min, max).toInt();
   }
 }

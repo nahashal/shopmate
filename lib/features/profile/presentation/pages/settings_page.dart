@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopmate/core/widgets/responsive_center.dart';
 
+import '../../../../core/crash/crash_reporter.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../authentication/presentation/bloc/auth_bloc.dart';
 import '../../../authentication/presentation/bloc/auth_event.dart';
@@ -91,6 +92,20 @@ class SettingsPage extends StatelessWidget {
                       subtitle: 'Version $_appVersion',
                       onTap: () => _showAbout(context),
                     ),
+                    if (CrashReporter.showCrashTest) ...[
+                      _SettingsTile(
+                        icon: Icons.bug_report_outlined,
+                        title: 'Send test error',
+                        subtitle: 'Non-fatal: the app keeps running',
+                        onTap: () => _sendTestError(context),
+                      ),
+                      const _SettingsTile(
+                        icon: Icons.warning_amber_outlined,
+                        title: 'Test crash',
+                        subtitle: 'Fatal: reported on next launch',
+                        onTap: CrashReporter.testCrash,
+                      ),
+                    ],
                   ],
                 ),
               ],
@@ -155,6 +170,18 @@ class SettingsPage extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _sendTestError(BuildContext context) async {
+    await CrashReporter.recordError(
+      StateError('ShopMate test non-fatal from Settings'),
+      StackTrace.current,
+      reason: 'Manual test',
+    );
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Test error recorded')));
+    }
   }
 }
 

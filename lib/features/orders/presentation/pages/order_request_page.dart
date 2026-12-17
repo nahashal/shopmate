@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:shopmate/core/widgets/responsive_center.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../injection_container.dart';
@@ -114,165 +115,173 @@ class _OrderRequestViewState extends State<_OrderRequestView> {
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            // Which order this is about
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.receipt_long_outlined,
-                    color: AppColors.primaryDark,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Order #${shortOrderId(order.id)} · '
-                      '${order.itemCount} '
-                      '${order.itemCount == 1 ? 'item' : 'items'}',
+        body: ResponsiveCenter(
+          maxWidth: 720,
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            children: [
+              // Which order this is about
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.receipt_long_outlined,
+                      color: AppColors.primaryDark,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Order #${shortOrderId(order.id)} · '
+                        '${order.itemCount} '
+                        '${order.itemCount == 1 ? 'item' : 'items'}',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      '\$${order.total.toStringAsFixed(2)}',
                       style: const TextStyle(
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.bold,
                         color: AppColors.textPrimary,
                       ),
                     ),
-                  ),
-                  Text(
-                    '\$${order.total.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            Text(
-              type.question,
-              style: const TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.bold,
-                color: AppColors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Reason options
-            Material(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                children: [
-                  for (final reason in type.reasons)
-                    _ReasonTile(
-                      label: reason,
-                      selected: _reason == reason,
-                      onTap: () => setState(() {
-                        _reason = reason;
-                        _commentError = null;
-                      }),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Comment (required only for "Other")
-            TextField(
-              controller: _commentController,
-              maxLines: 3,
-              maxLength: 300,
-              textCapitalization: TextCapitalization.sentences,
-              onChanged: (_) {
-                if (_commentError != null) {
-                  setState(() => _commentError = null);
-                }
-              },
-              decoration: InputDecoration(
-                labelText: _isOther
-                    ? 'Tell us more (required)'
-                    : 'Tell us more (optional)',
-                alignLabelWithHint: true,
-                errorText: _commentError,
-                filled: true,
-                fillColor: AppColors.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
+                  ],
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 24),
 
-            // What happens next
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.cream,
-                borderRadius: BorderRadius.circular(14),
+              Text(
+                type.question,
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.info_outline,
-                    size: 20,
-                    color: AppColors.primaryDark,
+              const SizedBox(height: 12),
+
+              // Reason options
+              Material(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    for (final reason in type.reasons)
+                      _ReasonTile(
+                        label: reason,
+                        selected: _reason == reason,
+                        onTap: () => setState(() {
+                          _reason = reason;
+                          _commentError = null;
+                        }),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Comment (required only for "Other")
+              TextField(
+                controller: _commentController,
+                maxLines: 3,
+                maxLength: 300,
+                textCapitalization: TextCapitalization.sentences,
+                onChanged: (_) {
+                  if (_commentError != null) {
+                    setState(() => _commentError = null);
+                  }
+                },
+                decoration: InputDecoration(
+                  labelText: _isOther
+                      ? 'Tell us more (required)'
+                      : 'Tell us more (optional)',
+                  alignLabelWithHint: true,
+                  errorText: _commentError,
+                  filled: true,
+                  fillColor: AppColors.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      _noteFor(order, type),
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // What happens next
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppColors.cream,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.info_outline,
+                      size: 20,
+                      color: AppColors.primaryDark,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _noteFor(order, type),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          height: 1.4,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         bottomNavigationBar: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-            child: BlocBuilder<OrderRequestBloc, OrderRequestState>(
-              builder: (context, state) {
-                return SizedBox(
-                  height: 52,
-                  child: ElevatedButton(
-                    onPressed: _reason == null || state.isSubmitting
-                        ? null
-                        : _submit,
-                    style: _isCancel
-                        ? ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red,
-                            foregroundColor: Colors.white,
-                          )
-                        : null,
-                    child: state.isSubmitting
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2.5),
-                          )
-                        : Text(
-                            _reason == null
-                                ? 'Choose a reason'
-                                : type.submitLabel,
-                          ),
-                  ),
-                );
-              },
+          child: ResponsiveCenter(
+            maxWidth: 600,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: BlocBuilder<OrderRequestBloc, OrderRequestState>(
+                builder: (context, state) {
+                  return SizedBox(
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: _reason == null || state.isSubmitting
+                          ? null
+                          : _submit,
+                      style: _isCancel
+                          ? ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              foregroundColor: Colors.white,
+                            )
+                          : null,
+                      child: state.isSubmitting
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                              ),
+                            )
+                          : Text(
+                              _reason == null
+                                  ? 'Choose a reason'
+                                  : type.submitLabel,
+                            ),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),
