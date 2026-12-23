@@ -82,7 +82,6 @@ class ShopOrder extends Equatable {
     status,
     createdAt,
     request,
-    request,
     paymentId,
     refundStatus,
   ];

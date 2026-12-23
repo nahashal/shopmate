@@ -18,8 +18,16 @@ class CrashReporter {
   static const showCrashTest = bool.fromEnvironment('SHOW_CRASH_TEST');
 
   /// Crashlytics on supported platforms, null everywhere else.
+  /// Tests run without Firebase. They call disableForTests() once,
+  /// and every method below becomes a no-op.
+  static bool _enabled = true;
+
+  @visibleForTesting
+  static void disableForTests() => _enabled = false;
+
+  /// Crashlytics on supported platforms, null everywhere else.
   static FirebaseCrashlytics? get _crashlytics =>
-      isSupported ? FirebaseCrashlytics.instance : null;
+      _enabled && isSupported ? FirebaseCrashlytics.instance : null;
 
   /// Call once in main(), after Firebase.initializeApp().
   static Future<void> init() async {
@@ -29,10 +37,10 @@ class CrashReporter {
     // Only send reports from release builds.
     await crashlytics.setCrashlyticsCollectionEnabled(!kDebugMode);
 
-    // Channel 1: errors inside Flutter (build, layout, paint, taps...)
+    // errors of flutter widgets/gestures
     FlutterError.onError = crashlytics.recordFlutterFatalError;
 
-    // Channel 2: uncaught async errors outside Flutter
+    // errors realted to async
     PlatformDispatcher.instance.onError = (error, stack) {
       crashlytics.recordError(error, stack, fatal: true);
       return true;
