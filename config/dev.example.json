@@ -1,3 +1,5 @@
 {
-  "RAZORPAY_KEY_ID": "rzp_test_xxxxxxxxxxxxxx"
+  "RAZORPAY_KEY_ID": "rzp_test_xxxxxxxxxxxx",
+  "TEST_EMAIL": "TEST_EMAIL@example.com",
+  "TEST_PASSWORD": "12345678"
 }
