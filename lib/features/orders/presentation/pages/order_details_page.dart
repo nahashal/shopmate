@@ -42,12 +42,15 @@ class OrderDetailsPage extends StatelessWidget {
                 child: Row(
                   children: [
                     OrderStatusChip(status: current.status),
-                    const Spacer(),
-                    Text(
-                      formatOrderDate(current.createdAt),
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        formatOrderDate(current.createdAt),
+                        textAlign: TextAlign.end,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -255,7 +258,7 @@ class OrderDetailsPage extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
@@ -265,12 +268,16 @@ class OrderDetailsPage extends StatelessWidget {
               color: isTotal ? AppColors.textPrimary : AppColors.textSecondary,
             ),
           ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: isTotal ? 18 : 14,
-              fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
-              color: AppColors.textPrimary,
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: isTotal ? 18 : 14,
+                fontWeight: isTotal ? FontWeight.bold : FontWeight.w600,
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ],
