@@ -1,0 +1,45 @@
+name: CI
+
+# When to run: every push to main, and every pull request into main
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  analyze-and-test:
+    name: Analyze and test
+    runs-on: ubuntu-latest      # a fresh Linux machine from GitHub
+    timeout-minutes: 20         # stop if something hangs
+
+    steps:
+      # 1. Download your code onto the machine
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      # 2. Install Flutter (same version as your laptop)
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.xx.x   # ← replace with YOUR version from Step 1a
+          cache: true               # reuse Flutter between runs (faster)
+
+      # 3. Recreate the git-ignored Firebase config from the secret
+      - name: Recreate firebase_options.dart
+        env:
+          FIREBASE_OPTIONS_BASE64: ${{ secrets.FIREBASE_OPTIONS_BASE64 }}
+        run: echo "$FIREBASE_OPTIONS_BASE64" | base64 --decode > lib/firebase_options.dart
+
+      # 4. Download packages
+      - name: Get packages
+        run: flutter pub get
+
+      # 5. Lint: same as you run before every push
+      - name: Analyze
+        run: flutter analyze
+
+      # 6. Run all tests in test/ (integration_test/ needs a phone, so it's skipped)
+      - name: Run tests
+        run: flutter test
