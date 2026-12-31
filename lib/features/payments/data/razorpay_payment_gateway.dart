@@ -96,8 +96,9 @@ class RazorpayPaymentGateway implements PaymentGateway {
   void _onExternalWallet(ExternalWalletResponse response) {
     // The user chose a wallet app (e.g. Paytm). Razorpay reports the
     // final result through success/error, so nothing to finish here.
-    if (kDebugMode)
+    if (kDebugMode) {
       debugPrint('RAZORPAY external wallet: ${response.walletName}');
+    }
   }
 
   void _finish(PaymentResult result) {

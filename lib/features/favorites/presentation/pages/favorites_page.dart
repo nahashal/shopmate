@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shopmate/core/responsive/responsive.dart';
 
-import '../../../../core/widgets/responsive_center.dart';
-
 import '../../../../core/theme/app_colors.dart';
 import '../../../products/presentation/pages/product_details_page.dart';
 import '../../../products/presentation/widgets/product_card.dart';

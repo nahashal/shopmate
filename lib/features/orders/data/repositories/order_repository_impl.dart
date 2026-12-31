@@ -38,7 +38,7 @@ class OrderRepositoryImpl implements OrderRepository {
     String? paymentId,
   }) async {
     final orderRef = _orders(userId).doc(); // Firestore creates the ID
-    final subtotal = items.fold<double>(0, (sum, item) => sum + item.total);
+    final subtotal = items.fold<double>(0, (total, item) => total + item.total);
 
     final batch = _firestore.batch();
 

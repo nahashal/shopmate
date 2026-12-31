@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shopmate/core/crash/crash_reporter.dart';
 import 'package:shopmate/features/cart/domain/entities/cart_item.dart';
-import 'package:shopmate/features/orders/domain/entities/shipping_address.dart';
 import 'package:shopmate/features/orders/domain/repositories/order_repository.dart';
 import 'package:shopmate/features/orders/presentation/bloc/checkout_bloc.dart';
 import 'package:shopmate/features/orders/presentation/bloc/checkout_event.dart';
