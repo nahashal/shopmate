@@ -23,8 +23,8 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.xx.x   # ← replace with YOUR version from Step 1a
-          cache: true               # reuse Flutter between runs (faster)
+          flutter-version: 3.47.7   
+          cache: true              
 
       # 3. Recreate the git-ignored Firebase config from the secret
       - name: Recreate firebase_options.dart
